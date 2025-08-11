@@ -1,0 +1,9 @@
+node_modules
+tests
+docs
+mirawision-*-*.tgz
+backlog
+src
+jest.config.js
+tsconfig.json
+types.js
