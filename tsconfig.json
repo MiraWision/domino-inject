@@ -1,17 +1,13 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "CommonJS",
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "declaration": true,
-    "outDir": "./dist",
-    "rootDir": "./src",
+    "outDir": ".",
+    "module": "commonjs",
+    "target": "ES2017",
     "strict": true,
-    "moduleResolution": "node",
     "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "declaration": true,
+    "lib": ["DOM", "DOM.Iterable", "ESNext"]
   },
-  "include": ["src/**/*", "tests/toolbar.test.ts", "tests/theme.test.ts", "tests/styles.test.ts", "tests/shadow.test.ts", "tests/placement.test.ts", "tests/outside-click.test.ts", "tests/order.test.ts", "tests/light.test.ts", "tests/hotkeys.test.ts", "tests/disposer.test.ts", "tests/classes.test.ts", "tests/anchor.test.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "tests"]
 }

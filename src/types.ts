@@ -1,140 +1,114 @@
-export type Position = 'before' | 'after' | 'first' | 'last' | 'replace';
+/**
+ * Valid positions for mounting elements relative to an anchor
+ */
+export type MountPosition = 'before' | 'after' | 'first' | 'last' | 'replace';
 
-export type Theme = {
-  colors: Record<string, string>;
-  fonts: Record<string, string>;
-  sizes: Record<string, string>;
-};
-
-export type Controller = {
-  el: Element;
-  root: Element | ShadowRoot;
-  destroy: () => void;
-};
-
-export type ShadowMountOptions = {
-  position?: Position;
-  mode?: 'open' | 'closed';
-  styles?: (CSSStyleSheet | string)[];
-  className?: string;
-};
-
-export type LightMountOptions = {
-  position?: Position;
-  adopt?: 'clone-classes' | 'copy-computed' | 'none';
+/**
+ * Options for mounting elements in Light DOM
+ */
+export interface MountLightOptions {
+  /** Position relative to anchor (default: 'last') */
+  position?: MountPosition;
+  /** HTML tag for wrapper element (default: 'div') */
+  tag?: keyof HTMLElementTagNameMap;
+  /** CSS classes to apply to wrapper */
   classes?: string[];
+  /** HTML attributes to apply to wrapper */
   attrs?: Record<string, string>;
+  /** Inline styles to apply to wrapper */
   style?: Partial<CSSStyleDeclaration>;
-};
-
-export type ToolbarButton = {
-  label: string;
-  icon?: string;
-  onClick: () => void;
-  ariaLabel?: string;
-  classes?: string[];
-  attrs?: Record<string, string>;
-};
-
-export type ToolbarOptions = {
-  position?: 'first' | 'last' | 'before' | 'after';
-  mode?: 'shadow' | 'light';
-  hotkey?: string;
-};
-
-export type Dispose = () => void;
-
-export type AnchorTarget = string | ((root: Node) => Element | null | undefined);
-
-export type Position = 'before' | 'after' | 'first' | 'last' | 'replace';
-
-export interface FindAnchorOptions {
-  /** Root element to search within (default: document) */
-  root?: Node;
-  
-  /** Maximum time to wait in milliseconds (forwarded to domino.waitFor) */
-  timeout?: number;
-  
-  /** Signal for cancellation */
-  signal?: AbortSignal;
-  
-  /** Whether to search in subtrees (forwarded to domino.waitFor) */
-  subtree?: boolean;
-
-  /** Require element to be visible (display/visibility/opacity/size) */
-  visible?: boolean;
-  
-  /** Exclude elements inside ShadowRoot */
-  notInShadow?: boolean;
-  
-  /** Wait for layout stability before returning */
-  ensureStable?: boolean;
-  
-  /** Time window for layout stability in ms (default: 100) */
-  stableForMs?: number;
-  
-  /** Uniqueness requirement ('first', 'last', 'single') */
-  uniqueness?: 'first' | 'last' | 'single';
-  
-  /** Key for deduplication to avoid returning anchors already in use */
-  dedupeKey?: string | ((el: Element) => string);
-
-  /** Re-establish anchor on DOM rebuilds */
-  observeRebuild?: boolean;
-  
-  /** Debounce time for rebuild checks in ms (default: 120) */
-  rebuildDebounceMs?: number;
-  
-  /** Additional custom validation function */
-  validate?: (el: Element) => boolean;
 }
 
-export interface AnchorController {
-  /** The current anchor element (may change after rebuild) */
-  el: Element;
-
-  /** Place a node relative to the anchor */
-  place(position: Position, node: Node): void;
-
-  /** Subscribe to anchor swaps (when SPA rebuilds) */
-  onSwap(cb: (prev: Element, next: Element) => void): () => void;
-
-  /** Manually re-scan for a better anchor (uses same options) */
-  rescan(): Promise<Element>;
-
-  /** Stop all observers and mark dedupe entry as free */
+/**
+ * Controller for Light DOM mounted elements
+ */
+export interface LightController {
+  /** The wrapper element */
+  el: HTMLElement;
+  /** Removes wrapper and calls cleanup function */
   destroy(): void;
 }
 
-/** Registry for tracking used anchor keys */
-export interface DedupeRegistry {
-  /** Check if a key is in use */
-  isUsed(key: string): boolean;
-  
-  /** Mark a key as in use */
-  use(key: string): void;
-  
-  /** Release a key */
-  release(key: string): void;
+/**
+ * Options for mounting elements in Shadow DOM
+ */
+export interface MountShadowOptions {
+  /** Position relative to anchor (default: 'last') */
+  position?: MountPosition;
+  /** HTML tag for host element (default: 'div') */
+  tag?: keyof HTMLElementTagNameMap;
+  /** Shadow root mode (default: 'open') */
+  mode?: 'open' | 'closed';
+  /** Styles to inject (adoptedStyleSheets or <style>) */
+  styles?: (CSSStyleSheet | string)[];
+  /** Class name to apply to host element */
+  className?: string;
 }
 
-/** Custom error types for findAnchor */
-export class TimeoutError extends Error {
-  name = 'TimeoutError';
+/**
+ * Controller for Shadow DOM mounted elements
+ */
+export interface ShadowController {
+  /** The host element */
+  el: HTMLElement;
+  /** The shadow root */
+  root: ShadowRoot;
+  /** Removes host element and calls cleanup function */
+  destroy(): void;
 }
 
-export class UniquenessError extends Error {
-  name = 'UniquenessError';
+/** Render function type that may return a cleanup function */
+export type RenderFn<T> = (root: T) => void | (() => void);
+
+/**
+ * Options for class mirroring behavior
+ */
+export interface MirrorOptions {
+  /** Debounce time in milliseconds for class updates (default: 50) */
+  debounceMs?: number;
+  /** Additional classes to append to target (never removed by mirror) */
+  extraClasses?: string[];
+  /** Whitelist filter that runs before map/deny */
+  allow?: (cls: string) => boolean;
+  /** Blacklist filter */
+  deny?: (cls: string) => boolean;
+  /** Transform or drop class; null → drop */
+  map?: (cls: string) => string | null;
+  /** Whether to observe ancestor elements for class changes (default: true) */
+  observeAncestors?: boolean;
+  /** Number of ancestor levels to observe (default: 2) */
+  ancestorDepth?: number;
+  /** Whether to sync disabled and aria-disabled states (default: true) */
+  syncStateAttrs?: boolean;
 }
 
-export class ValidationError extends Error {
-  name = 'ValidationError';
+/**
+ * Controller for managing class mirroring
+ */
+export interface MirrorController {
+  /** Recompute and apply classes immediately */
+  resync(): void;
+  /** Remove observers and stop syncing */
+  disconnect(): void;
+  /** Check if observers are still active */
+  isConnected(): boolean;
 }
 
-export class DeduplicationError extends Error {
-  name = 'DeduplicationError';
-}
-
-export class AbortError extends Error {
-  name = 'AbortError';
+/**
+ * Internal state for class mirroring
+ * @internal
+ */
+export interface MirrorState {
+  /** Element receiving mirrored classes */
+  target: HTMLElement;
+  /** Element being mirrored */
+  source: Element;
+  /** Set of classes applied by mirror */
+  managed: Set<string>;
+  /** Set of extra classes from options */
+  extra: Set<string>;
+  /** Active mutation observers */
+  observers: MutationObserver[];
+  /** Normalized options */
+  opts: Required<MirrorOptions>;
 }

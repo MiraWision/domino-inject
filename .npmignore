@@ -7,3 +7,5 @@ src
 jest.config.js
 tsconfig.json
 types.js
+.eslintrc.js
+.eslintignore

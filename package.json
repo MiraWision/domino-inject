@@ -1,31 +1,47 @@
 {
   "name": "@mirawision/domino-inject",
   "version": "1.0.0",
-  "description": "A utility library for Chrome Extension content scripts to inject custom UI elements into existing page layouts",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "scripts": {
-    "build": "tsc",
-    "test": "jest",
-    "lint": "eslint src/**/*.ts",
-    "prepublishOnly": "npm run build"
-  },
+  "description": "Ultra-lean helpers to embed UI into existing pages and sync styles",
   "keywords": [
-    "chrome-extension",
     "dom",
     "injection",
     "shadow-dom",
-    "ui"
+    "ui",
+    "mount",
+    "dom-manipulation",
+    "typescript",
+    "web-components",
+    "style-sync",
+    "class-mirroring",
+    "theme-sync"
   ],
-  "author": "MiraWision",
+  "author": "Yelysei Lukin <yelysei277@gmail.com>",
   "license": "MIT",
-  "dependencies": {
-    "@mirawision/domino": "1.0.0"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MiraWision/domino-inject.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MiraWision/domino-inject/issues"
+  },
+  "homepage": "https://mirawision.github.io/domino-inject",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "pack": "npm pack",
+    "prepublish": "npm run build",
+    "publish": "npm publish --access public"
   },
   "devDependencies": {
-    "@types/chrome": "0.0.260",
     "@types/jest": "29.5.12",
-    "@types/node": "20.11.24",
     "@typescript-eslint/eslint-plugin": "7.1.0",
     "@typescript-eslint/parser": "7.1.0",
     "eslint": "8.57.0",
@@ -33,8 +49,5 @@
     "jest-environment-jsdom": "29.7.0",
     "ts-jest": "29.1.2",
     "typescript": "5.3.3"
-  },
-  "peerDependencies": {
-    "@types/chrome": ">=0.0.260"
   }
 }
